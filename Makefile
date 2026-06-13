@@ -9,8 +9,9 @@ STATE_LIB := $(CURDIR)/scripts/lib/state.sh
 FINALIZE_SH := $(CURDIR)/scripts/finalize.sh
 CHECK_ENV_SH := $(CURDIR)/scripts/check-env.sh
 BOOTSTRAP_MACOS := $(CURDIR)/scripts/bootstrap-macos.sh
+VALIDATE_SKILL_SH := $(CURDIR)/scripts/lib/validate-skill.sh
 CATALOG_JSON := $(CURDIR)/scripts/atoms/catalog.json
-COVERAGE_INCLUDE := $(CATALOG_LIB),$(STATE_LIB),$(FINALIZE_SH),$(CHECK_ENV_SH),$(BOOTSTRAP_MACOS)
+COVERAGE_INCLUDE := $(CATALOG_LIB),$(STATE_LIB),$(FINALIZE_SH),$(CHECK_ENV_SH),$(BOOTSTRAP_MACOS),$(VALIDATE_SKILL_SH)
 
 .PHONY: test coverage
 
@@ -55,6 +56,13 @@ coverage:
 		bootstrap_log="$$tmpdir/bootstrap-run-install.log"; \
 		bootstrap_manual_open="$$tmpdir/bootstrap-manual-open.sh"; \
 		bootstrap_manual_open_log="$$tmpdir/bootstrap-manual-open.log"; \
+		validate_fixture="$$tmpdir/validate-skill-fixture"; \
+		validate_source="$$tmpdir/source-constitution.md"; \
+		validate_bad_rule="$$tmpdir/validate-bad-rule"; \
+		validate_long_skill="$$tmpdir/validate-long-skill"; \
+		validate_readme="$$tmpdir/validate-readme"; \
+		validate_install_guide="$$tmpdir/validate-install-guide"; \
+		validate_deep_refs="$$tmpdir/validate-deep-refs"; \
 		jq '. + [.[0]]' "$(CATALOG_JSON)" > "$$tmpdir/duplicate-id.json"; \
 		jq '[.[] | select(.id == "git" or .id == "node_lts" or .id == "jq")]' "$(CATALOG_JSON)" > "$$check_env_catalog"; \
 		jq '[.[] | select(.id == "git" or .id == "node_lts" or .id == "tableau" or .id == "hooks" or .id == "jq" or .id == "uv")]' "$(CATALOG_JSON)" > "$$bootstrap_catalog"; \
@@ -93,6 +101,26 @@ coverage:
 			'set -euo pipefail' \
 			'printf "%s\n" "$$*" >> "$${BOOTSTRAP_MANUAL_OPEN_LOG:?}"' > "$$bootstrap_manual_open"; \
 		chmod +x "$$bootstrap_manual_open"; \
+		mkdir -p "$$validate_fixture/references" "$$validate_fixture/assets/templates"; \
+		cp "$(CURDIR)/SKILL.md" "$$validate_fixture/SKILL.md"; \
+		cp "$(CURDIR)/references/baseline-claude.md" "$$validate_fixture/references/baseline-claude.md"; \
+		cp "$(CURDIR)/references/baseline-agents.md" "$$validate_fixture/references/baseline-agents.md"; \
+		cp "$(CURDIR)/assets/templates/AGENTS.md" "$$validate_fixture/assets/templates/AGENTS.md"; \
+		cp "$(CURDIR)/assets/templates/CLAUDE.md" "$$validate_fixture/assets/templates/CLAUDE.md"; \
+		cp "$(CURDIR)/assets/templates/TASK_SPEC.md" "$$validate_fixture/assets/templates/TASK_SPEC.md"; \
+		{ printf '%s\n' '# Source Constitution'; for n in $$(seq 1 80); do printf 'source rule line %s\n' "$$n"; done; } > "$$validate_source"; \
+		cp -R "$$validate_fixture" "$$validate_bad_rule"; \
+		grep -Fv 'TODO_DECISION:' "$$validate_bad_rule/references/baseline-claude.md" > "$$validate_bad_rule/references/baseline-claude.md.tmp"; \
+		mv "$$validate_bad_rule/references/baseline-claude.md.tmp" "$$validate_bad_rule/references/baseline-claude.md"; \
+		cp -R "$$validate_fixture" "$$validate_long_skill"; \
+		{ printf '%s\n' '# Too long'; for n in $$(seq 1 501); do printf 'line %s\n' "$$n"; done; } > "$$validate_long_skill/SKILL.md"; \
+		cp -R "$$validate_fixture" "$$validate_readme"; \
+		printf '%s\n' '# Stray README' > "$$validate_readme/README.md"; \
+		cp -R "$$validate_fixture" "$$validate_install_guide"; \
+		printf '%s\n' '# Stray guide' > "$$validate_install_guide/INSTALLATION_GUIDE.md"; \
+		cp -R "$$validate_fixture" "$$validate_deep_refs"; \
+		mkdir -p "$$validate_deep_refs/references/deep"; \
+		printf '%s\n' '# Too deep' > "$$validate_deep_refs/references/deep/file.md"; \
 		export PS4='@@:$${BASH_SOURCE:-$$0}:$${LINENO}:@@ '; \
 		{ \
 			bash -x "$(CATALOG_LIB)" validate >/dev/null; \
@@ -196,6 +224,19 @@ coverage:
 			bash -x "$(BOOTSTRAP_MACOS)" --manual-open >/dev/null || true; \
 			bash -x "$(BOOTSTRAP_MACOS)" --unknown-option >/dev/null || true; \
 			bash -x -c 'source "$$1"; bootstrap_usage >/dev/null; bootstrap_install_command git "Homebrew package git" >/dev/null; bootstrap_install_command tableau "manual-step https://example.invalid" >/dev/null; bootstrap_install_command uv "script https://example.invalid/install.sh" >/dev/null; bootstrap_install_command npm_tool "npm package npm_tool" >/dev/null; bootstrap_install_command fallback "custom strategy" >/dev/null; bootstrap_manual_url "manual-step https://example.invalid/path" >/dev/null; bootstrap_manual_url "manual-step no install" >/dev/null; bootstrap_decision_for "$$2" missing_atom >/dev/null' bash "$(BOOTSTRAP_MACOS)" "$$bootstrap_decisions" >/dev/null; \
+			bash -x "$(VALIDATE_SKILL_SH)" --root "$(CURDIR)" --source "/Users/stometa/dev/agent-team/workspace-context.md" >/dev/null; \
+			bash -x "$(VALIDATE_SKILL_SH)" --root "$$validate_fixture" --source "$$validate_source" >/dev/null; \
+			bash -x "$(VALIDATE_SKILL_SH)" --root "$$validate_bad_rule" --source "$$validate_source" >/dev/null || true; \
+			bash -x "$(VALIDATE_SKILL_SH)" --root "$$validate_long_skill" --source "$$validate_source" >/dev/null || true; \
+			bash -x "$(VALIDATE_SKILL_SH)" --root "$$validate_readme" --source "$$validate_source" >/dev/null || true; \
+			bash -x "$(VALIDATE_SKILL_SH)" --root "$$validate_install_guide" --source "$$validate_source" >/dev/null || true; \
+			bash -x "$(VALIDATE_SKILL_SH)" --root "$$validate_deep_refs" --source "$$validate_source" >/dev/null || true; \
+			bash -x "$(VALIDATE_SKILL_SH)" --root "$$tmpdir/missing-root" --source "$$validate_source" >/dev/null || true; \
+			bash -x "$(VALIDATE_SKILL_SH)" --root "$$validate_fixture" --source "$$tmpdir/missing-source.md" >/dev/null || true; \
+			bash -x "$(VALIDATE_SKILL_SH)" --help >/dev/null; \
+			bash -x "$(VALIDATE_SKILL_SH)" --root >/dev/null || true; \
+			bash -x "$(VALIDATE_SKILL_SH)" --source >/dev/null || true; \
+			bash -x "$(VALIDATE_SKILL_SH)" --unknown-option >/dev/null || true; \
 		} 2> "$$trace_file"; \
 		exec_lines_file="$$fallback_dir/catalog-executable-lines.txt"; \
 		covered_lines_file="$$fallback_dir/catalog-covered-lines.txt"; \
@@ -332,16 +373,45 @@ coverage:
 		total_lines="$$(wc -l < "$$exec_lines_file" | tr -d ' ')"; \
 		covered_lines="$$(awk 'NR==FNR { covered[$$0]; next } $$0 in covered { count++ } END { print count + 0 }' "$$covered_lines_file" "$$exec_lines_file")"; \
 		bootstrap_coverage_percent="$$(awk -v covered="$$covered_lines" -v total="$$total_lines" 'BEGIN { if (total == 0) exit 1; printf "%.1f", (covered * 100.0) / total }')"; \
-		coverage_percent="$$(awk -v catalog="$$catalog_coverage_percent" -v state="$$state_coverage_percent" -v finalize="$$finalize_coverage_percent" -v check_env="$$check_env_coverage_percent" -v bootstrap="$$bootstrap_coverage_percent" 'BEGIN { min = catalog; if (state < min) min = state; if (finalize < min) min = finalize; if (check_env < min) min = check_env; if (bootstrap < min) min = bootstrap; printf "%.1f", min }')"; \
+		exec_lines_file="$$fallback_dir/validate-skill-executable-lines.txt"; \
+		covered_lines_file="$$fallback_dir/validate-skill-covered-lines.txt"; \
+		awk ' \
+			/<<'\''USAGE'\''/ { print NR; in_heredoc=1; next } \
+			in_heredoc && $$0 == "USAGE" { in_heredoc=0; next } \
+			in_heredoc { next } \
+			/^[[:space:]]*($$|#)/ { next } \
+			/\\[[:space:]]*$$/ { next } \
+			/^[[:space:]]*[-*:A-Za-z0-9_|]+\)[[:space:]]*$$/ { next } \
+			/^[[:space:]]*[A-Za-z_]+:[[:space:]]/ { next } \
+			/^[[:space:]]*(type|length|all|map|has|else|end|[.)}])/ { next } \
+			/^[[:space:]]*\[/ { next } \
+			/^[[:space:]]*@tsv/ { next } \
+			/^[[:space:]]*\|/ { next } \
+			/^[[:space:]]*[{}][[:space:]]*$$/ { next } \
+			/^[[:space:]]*;;[[:space:]]*$$/ { next } \
+			/^[[:space:]]*(esac|do|done|then|else|fi)[[:space:]]*$$/ { next } \
+			/^[[:space:]]*[A-Za-z_][A-Za-z0-9_]*\(\)[[:space:]]*\{[[:space:]]*$$/ { next } \
+			{ print NR } \
+		' "$(VALIDATE_SKILL_SH)" | sort -un > "$$exec_lines_file"; \
+		grep -oE '@@:[^:]+:[0-9]+:@@' "$$trace_file" \
+			| sed -E 's/^@@:(.*):([0-9]+):@@$$/\1 \2/' \
+			| awk -v src="$(VALIDATE_SKILL_SH)" '$$1 == src { print $$2 }' \
+			| sort -un > "$$covered_lines_file"; \
+		total_lines="$$(wc -l < "$$exec_lines_file" | tr -d ' ')"; \
+		covered_lines="$$(awk 'NR==FNR { covered[$$0]; next } $$0 in covered { count++ } END { print count + 0 }' "$$covered_lines_file" "$$exec_lines_file")"; \
+		validate_skill_coverage_percent="$$(awk -v covered="$$covered_lines" -v total="$$total_lines" 'BEGIN { if (total == 0) exit 1; printf "%.1f", (covered * 100.0) / total }')"; \
+		coverage_percent="$$(awk -v catalog="$$catalog_coverage_percent" -v state="$$state_coverage_percent" -v finalize="$$finalize_coverage_percent" -v check_env="$$check_env_coverage_percent" -v bootstrap="$$bootstrap_coverage_percent" -v validate_skill="$$validate_skill_coverage_percent" 'BEGIN { min = catalog; if (state < min) min = state; if (finalize < min) min = finalize; if (check_env < min) min = check_env; if (bootstrap < min) min = bootstrap; if (validate_skill < min) min = validate_skill; printf "%.1f", min }')"; \
 		echo "coverage_percent=$$coverage_percent"; \
 		echo "coverage_file=scripts/lib/catalog.sh coverage_percent=$$catalog_coverage_percent"; \
 		echo "coverage_file=scripts/lib/state.sh coverage_percent=$$state_coverage_percent"; \
 		echo "coverage_file=scripts/finalize.sh coverage_percent=$$finalize_coverage_percent"; \
 		echo "coverage_file=scripts/check-env.sh coverage_percent=$$check_env_coverage_percent"; \
 		echo "coverage_file=scripts/bootstrap-macos.sh coverage_percent=$$bootstrap_coverage_percent"; \
+		echo "coverage_file=scripts/lib/validate-skill.sh coverage_percent=$$validate_skill_coverage_percent"; \
 		echo "state_coverage_percent=$$state_coverage_percent"; \
 		echo "finalize_coverage_percent=$$finalize_coverage_percent"; \
 		echo "check_env_coverage_percent=$$check_env_coverage_percent"; \
 		echo "bootstrap_coverage_percent=$$bootstrap_coverage_percent"; \
+		echo "validate_skill_coverage_percent=$$validate_skill_coverage_percent"; \
 		echo "coverage_source=fallback-after-kcov-status-$$kcov_status"; \
 	fi

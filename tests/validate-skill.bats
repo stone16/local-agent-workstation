@@ -110,7 +110,8 @@ write_conformant_fixture() {
 
 @test "validate-skill rejects a baseline missing a distinct rule anchor" {
   write_conformant_fixture
-  perl -0pi -e 's/Mark unresolved questions as `TODO_DECISION: <question> \\| options: <list>`\\.\\n//' "$FIXTURE_ROOT/references/baseline-claude.md"
+  grep -Fv 'TODO_DECISION:' "$FIXTURE_ROOT/references/baseline-claude.md" > "$FIXTURE_ROOT/references/baseline-claude.md.tmp"
+  mv "$FIXTURE_ROOT/references/baseline-claude.md.tmp" "$FIXTURE_ROOT/references/baseline-claude.md"
 
   run "$VALIDATE_SH" --root "$FIXTURE_ROOT" --source "$SOURCE_CONSTITUTION"
   [ "$status" -ne 0 ]
