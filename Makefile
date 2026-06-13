@@ -5,7 +5,9 @@ KCOV ?= kcov
 TIMEOUT ?= timeout
 COVERAGE_DIR ?= coverage/kcov
 CATALOG_LIB := $(CURDIR)/scripts/lib/catalog.sh
+STATE_LIB := $(CURDIR)/scripts/lib/state.sh
 CATALOG_JSON := $(CURDIR)/scripts/atoms/catalog.json
+COVERAGE_INCLUDE := $(CATALOG_LIB),$(STATE_LIB)
 
 .PHONY: test coverage
 
@@ -17,7 +19,7 @@ coverage:
 	@command -v $(TIMEOUT) >/dev/null 2>&1 || { echo "timeout is required to guard kcov execution"; exit 127; }
 	rm -rf "$(COVERAGE_DIR)"
 	mkdir -p "$(COVERAGE_DIR)"
-	@if $(TIMEOUT) 20 $(KCOV) --include-path="$(CATALOG_LIB)" "$(COVERAGE_DIR)" $(BATS) tests/*.bats > "$(COVERAGE_DIR)/kcov.log" 2>&1; then \
+	@if $(TIMEOUT) 20 $(KCOV) --include-path="$(COVERAGE_INCLUDE)" "$(COVERAGE_DIR)" $(BATS) tests/*.bats > "$(COVERAGE_DIR)/kcov.log" 2>&1; then \
 		coverage_json="$$(find "$(COVERAGE_DIR)" -name index.json -print | head -n 1)"; \
 		if [ -z "$$coverage_json" ]; then \
 			echo "coverage summary not found under $(COVERAGE_DIR)"; \
@@ -31,17 +33,18 @@ coverage:
 		echo "coverage_percent=$$coverage_percent"; \
 	else \
 		kcov_status="$$?"; \
-		echo "kcov failed or timed out with status $$kcov_status; running catalog coverage fallback"; \
+		echo "kcov failed or timed out with status $$kcov_status; running shell coverage fallback"; \
 		echo "kcov_log=$(COVERAGE_DIR)/kcov.log"; \
 		$(BATS) tests/*.bats; \
 		fallback_dir="$(COVERAGE_DIR)/fallback"; \
 		mkdir -p "$$fallback_dir"; \
-		trace_file="$$fallback_dir/catalog-trace.log"; \
+		trace_file="$$fallback_dir/shell-trace.log"; \
 		tmpdir="$$(mktemp -d)"; \
+		state_file="$$tmpdir/install-state.json"; \
 		jq '. + [.[0]]' "$(CATALOG_JSON)" > "$$tmpdir/duplicate-id.json"; \
 		printf '%s\n' '{}' > "$$tmpdir/object.json"; \
 		printf '%s\n' '[]' > "$$tmpdir/empty.json"; \
-		export PS4='@@:$${BASH_SOURCE}:$${LINENO}:@@ '; \
+		export PS4='@@:$${BASH_SOURCE:-$$0}:$${LINENO}:@@ '; \
 		{ \
 			bash -x "$(CATALOG_LIB)" validate >/dev/null; \
 			bash -x "$(CATALOG_LIB)" load >/dev/null; \
@@ -57,19 +60,65 @@ coverage:
 			bash -x "$(CATALOG_LIB)" --catalog "$$tmpdir/empty.json" validate >/dev/null || true; \
 			bash -x "$(CATALOG_LIB)" --catalog "$$tmpdir/duplicate-id.json" validate >/dev/null || true; \
 			bash -x -c 'source "$$1"; catalog_validate "$$2"; catalog_load "$$2" >/dev/null; catalog_list_by_category "$$2" foundation >/dev/null' bash "$(CATALOG_LIB)" "$(CATALOG_JSON)" >/dev/null; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" --catalog "$(CATALOG_JSON)" init >/dev/null; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" transition git detected-only --decision keep --detected-version "git version 2.50.0" --evidence "git --version" >/dev/null; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" transition git already-present >/dev/null; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" is-final git >/dev/null; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" --catalog "$(CATALOG_JSON)" init >/dev/null; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" transition git installing >/dev/null; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" transition git installed >/dev/null; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" is-final git >/dev/null; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" --catalog "$(CATALOG_JSON)" init >/dev/null; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" transition git declined >/dev/null; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" transition git installing >/dev/null || true; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" --catalog "$(CATALOG_JSON)" init >/dev/null; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" transition git installed >/dev/null || true; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" transition not-a-real-atom detected-only >/dev/null || true; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" transition git maybe >/dev/null || true; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" is-final not-a-real-atom >/dev/null || true; \
+			bash -x "$(STATE_LIB)" --help >/dev/null; \
+			bash -x "$(STATE_LIB)" >/dev/null || true; \
+			bash -x "$(STATE_LIB)" --state >/dev/null || true; \
+			bash -x "$(STATE_LIB)" --catalog >/dev/null || true; \
+			bash -x "$(STATE_LIB)" unknown-command >/dev/null || true; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" --catalog "$$tmpdir/missing-catalog.json" init >/dev/null || true; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" --catalog "$$tmpdir/object.json" init >/dev/null || true; \
+			bash -x "$(STATE_LIB)" --state "$$tmpdir/missing-dir/state.json" --catalog "$(CATALOG_JSON)" init >/dev/null || true; \
+			bash -x "$(STATE_LIB)" --state "$$tmpdir/missing-state.json" is-final git >/dev/null || true; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" --catalog "$(CATALOG_JSON)" init >/dev/null; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" transition git >/dev/null || true; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" transition git detected-only --decision >/dev/null || true; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" transition git detected-only --detected-version >/dev/null || true; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" transition git detected-only --evidence >/dev/null || true; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" transition git detected-only --error >/dev/null || true; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" transition git detected-only --unknown-option >/dev/null || true; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" is-final >/dev/null || true; \
+			jq 'map(if .id == "git" then .status = "mystery" else . end)' "$$state_file" > "$$state_file.tmp"; \
+			mv "$$state_file.tmp" "$$state_file"; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" transition git detected-only >/dev/null || true; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" is-final git >/dev/null || true; \
+			printf '%s\n' '[{"id":"git","status":"unseen"}]' > "$$state_file"; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" is-final git >/dev/null || true; \
+			printf '%s\n' '{"broken":' > "$$state_file"; \
+			bash -x "$(STATE_LIB)" --state "$$state_file" transition git detected-only >/dev/null || true; \
+			bash -x -c 'source "$$1"; STATE_PATH="$$2"; STATE_CATALOG_PATH="$$3"; state_init "$$STATE_PATH" "$$STATE_CATALOG_PATH"; state_validate_file "$$STATE_PATH"; state_is_known_status installed; state_status_is_final installed; state_transition_allowed unseen detected-only; state_is_final git >/dev/null' bash "$(STATE_LIB)" "$$state_file" "$(CATALOG_JSON)" >/dev/null; \
 		} 2> "$$trace_file"; \
-		exec_lines_file="$$fallback_dir/executable-lines.txt"; \
-		covered_lines_file="$$fallback_dir/covered-lines.txt"; \
+		exec_lines_file="$$fallback_dir/catalog-executable-lines.txt"; \
+		covered_lines_file="$$fallback_dir/catalog-covered-lines.txt"; \
 		awk ' \
 			/<<'\''USAGE'\''/ { print NR; in_heredoc=1; next } \
 			in_heredoc && $$0 == "USAGE" { in_heredoc=0; next } \
 			in_heredoc { next } \
 			/^[[:space:]]*($$|#)/ { next } \
+			/\\[[:space:]]*$$/ { next } \
+			/^[[:space:]]*[-*A-Za-z0-9_|]+\)[[:space:]]*$$/ { next } \
+			/^[[:space:]]*[A-Za-z_]+:[[:space:]]/ { next } \
+			/^[[:space:]]*(type|length|all|map|has|else|end|[.)}])/ { next } \
+			/^[[:space:]]*\|/ { next } \
 			/^[[:space:]]*[{}][[:space:]]*$$/ { next } \
 			/^[[:space:]]*;;[[:space:]]*$$/ { next } \
 			/^[[:space:]]*(esac|do|done|then|else|fi)[[:space:]]*$$/ { next } \
 			/^[[:space:]]*[A-Za-z_][A-Za-z0-9_]*\(\)[[:space:]]*\{[[:space:]]*$$/ { next } \
-			/^[[:space:]]*[-A-Za-z0-9_]+\)[[:space:]]*$$/ { next } \
 			{ print NR } \
 		' "$(CATALOG_LIB)" | sort -un > "$$exec_lines_file"; \
 		grep -oE '@@:[^:]+:[0-9]+:@@' "$$trace_file" \
@@ -77,8 +126,37 @@ coverage:
 			| awk -v src="$(CATALOG_LIB)" '$$1 == src { print $$2 }' \
 			| sort -un > "$$covered_lines_file"; \
 		total_lines="$$(wc -l < "$$exec_lines_file" | tr -d ' ')"; \
-		covered_lines="$$(comm -12 "$$exec_lines_file" "$$covered_lines_file" | wc -l | tr -d ' ')"; \
-		coverage_percent="$$(awk -v covered="$$covered_lines" -v total="$$total_lines" 'BEGIN { if (total == 0) exit 1; printf "%.1f", (covered * 100.0) / total }')"; \
+		covered_lines="$$(awk 'NR==FNR { covered[$$0]; next } $$0 in covered { count++ } END { print count + 0 }' "$$covered_lines_file" "$$exec_lines_file")"; \
+		catalog_coverage_percent="$$(awk -v covered="$$covered_lines" -v total="$$total_lines" 'BEGIN { if (total == 0) exit 1; printf "%.1f", (covered * 100.0) / total }')"; \
+		exec_lines_file="$$fallback_dir/state-executable-lines.txt"; \
+		covered_lines_file="$$fallback_dir/state-covered-lines.txt"; \
+		awk ' \
+			/<<'\''USAGE'\''/ { print NR; in_heredoc=1; next } \
+			in_heredoc && $$0 == "USAGE" { in_heredoc=0; next } \
+			in_heredoc { next } \
+			/^[[:space:]]*($$|#)/ { next } \
+			/\\[[:space:]]*$$/ { next } \
+			/^[[:space:]]*[-*A-Za-z0-9_|]+\)[[:space:]]*$$/ { next } \
+			/^[[:space:]]*[A-Za-z_]+:[[:space:]]/ { next } \
+			/^[[:space:]]*(type|length|all|map|has|else|end|[.)}])/ { next } \
+			/^[[:space:]]*\|/ { next } \
+			/^[[:space:]]*[{}][[:space:]]*$$/ { next } \
+			/^[[:space:]]*;;[[:space:]]*$$/ { next } \
+			/^[[:space:]]*(esac|do|done|then|else|fi)[[:space:]]*$$/ { next } \
+			/^[[:space:]]*[A-Za-z_][A-Za-z0-9_]*\(\)[[:space:]]*\{[[:space:]]*$$/ { next } \
+			{ print NR } \
+		' "$(STATE_LIB)" | sort -un > "$$exec_lines_file"; \
+		grep -oE '@@:[^:]+:[0-9]+:@@' "$$trace_file" \
+			| sed -E 's/^@@:(.*):([0-9]+):@@$$/\1 \2/' \
+			| awk -v src="$(STATE_LIB)" '$$1 == src { print $$2 }' \
+			| sort -un > "$$covered_lines_file"; \
+		total_lines="$$(wc -l < "$$exec_lines_file" | tr -d ' ')"; \
+		covered_lines="$$(awk 'NR==FNR { covered[$$0]; next } $$0 in covered { count++ } END { print count + 0 }' "$$covered_lines_file" "$$exec_lines_file")"; \
+		state_coverage_percent="$$(awk -v covered="$$covered_lines" -v total="$$total_lines" 'BEGIN { if (total == 0) exit 1; printf "%.1f", (covered * 100.0) / total }')"; \
+		coverage_percent="$$(awk -v catalog="$$catalog_coverage_percent" -v state="$$state_coverage_percent" 'BEGIN { min = catalog < state ? catalog : state; printf "%.1f", min }')"; \
 		echo "coverage_percent=$$coverage_percent"; \
+		echo "coverage_file=scripts/lib/catalog.sh coverage_percent=$$catalog_coverage_percent"; \
+		echo "coverage_file=scripts/lib/state.sh coverage_percent=$$state_coverage_percent"; \
+		echo "state_coverage_percent=$$state_coverage_percent"; \
 		echo "coverage_source=fallback-after-kcov-status-$$kcov_status"; \
 	fi
