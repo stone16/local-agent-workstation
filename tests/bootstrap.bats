@@ -16,6 +16,8 @@ setup() {
   export DECISIONS="$TEST_DIR/decisions.json"
   export RUN_INSTALL_STUB="$TEST_DIR/run-install-stub.sh"
   export RUN_INSTALL_LOG="$TEST_DIR/run-install.log"
+  export MANUAL_OPEN_STUB="$TEST_DIR/manual-open-stub.sh"
+  export MANUAL_OPEN_LOG="$TEST_DIR/manual-open.log"
 
   cat > "$CATALOG" <<'JSON'
 [
@@ -87,6 +89,13 @@ fi
 printf '%s\n' "installed"
 SH
   chmod +x "$RUN_INSTALL_STUB"
+
+  cat > "$MANUAL_OPEN_STUB" <<'SH'
+#!/usr/bin/env bash
+set -euo pipefail
+printf '%s\n' "$*" >> "${MANUAL_OPEN_LOG:?}"
+SH
+  chmod +x "$MANUAL_OPEN_STUB"
 }
 
 teardown() {
@@ -113,13 +122,14 @@ init_fixture_state() {
 }
 JSON
 
-  run "$BOOTSTRAP_SH" --dry-run --catalog "$CATALOG" --state "$STATE_FILE" --decisions "$DECISIONS" --run-install "$RUN_INSTALL_STUB"
+  run "$BOOTSTRAP_SH" --dry-run --catalog "$CATALOG" --state "$STATE_FILE" --decisions "$DECISIONS" --run-install "$RUN_INSTALL_STUB" --manual-open "$MANUAL_OPEN_STUB"
   [ "$status" -eq 0 ]
   [[ "$output" == *"git version 2.50.0"* ]]
   [[ "$output" == *"node_lts"* ]]
   [[ "$output" == *"PLAN: brew install node"* ]]
   [[ "$output" == *"manual-step https://www.tableau.com/products/desktop/download"* ]]
   [[ ! -f "$RUN_INSTALL_LOG" ]]
+  [[ ! -f "$MANUAL_OPEN_LOG" ]]
 
   jq -e '
     (.[] | select(.id == "git") | .status == "already-present" and .decision == "keep") and
@@ -147,10 +157,12 @@ JSON
 
   export RUN_INSTALL_LOG
   export RUN_INSTALL_FAIL=1
-  run "$BOOTSTRAP_SH" --catalog "$CATALOG" --state "$STATE_FILE" --decisions "$DECISIONS" --run-install "$RUN_INSTALL_STUB"
+  export MANUAL_OPEN_LOG
+  run "$BOOTSTRAP_SH" --catalog "$CATALOG" --state "$STATE_FILE" --decisions "$DECISIONS" --run-install "$RUN_INSTALL_STUB" --manual-open "$MANUAL_OPEN_STUB"
   [ "$status" -eq 0 ]
   [[ "$output" == *"node_lts failed"* ]]
   [[ -f "$RUN_INSTALL_LOG" ]]
+  grep -F "https://www.tableau.com/products/desktop/download" "$MANUAL_OPEN_LOG"
   jq -e '.[] | select(.id == "node_lts") | .status == "failed" and .decision == "install" and (.error | contains("boom failure"))' "$STATE_FILE"
 }
 
@@ -160,7 +172,7 @@ JSON
   decisions="$TEST_DIR/shipped-decisions.json"
   jq 'map({key: .id, value: "later"}) | from_entries' "$SHIPPED_CATALOG" > "$decisions"
 
-  run "$BOOTSTRAP_SH" --dry-run --catalog "$SHIPPED_CATALOG" --state "$state_file" --decisions "$decisions" --run-install "$RUN_INSTALL_STUB"
+  run "$BOOTSTRAP_SH" --dry-run --catalog "$SHIPPED_CATALOG" --state "$state_file" --decisions "$decisions" --run-install "$RUN_INSTALL_STUB" --manual-open "$MANUAL_OPEN_STUB"
   [ "$status" -eq 0 ]
 
   while IFS= read -r atom_id; do
