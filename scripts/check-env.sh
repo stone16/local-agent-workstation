@@ -104,7 +104,7 @@ check_env_install_prefix() {
 
 check_env_parse_version() {
   local raw_output="${1:-}"
-  local first_line lower_line
+  local first_line
 
   first_line="$(printf '%s\n' "$raw_output" | awk 'NF { sub(/^[[:space:]]+/, ""); sub(/[[:space:]]+$/, ""); print; exit }')"
   if [[ -z "$first_line" ]]; then
@@ -112,13 +112,10 @@ check_env_parse_version() {
     return 0
   fi
 
-  lower_line="$(printf '%s' "$first_line" | tr '[:upper:]' '[:lower:]')"
-  case "$lower_line" in
-    garbage|not-a-version|invalid|invalid\ *)
-      echo "invalid version output: $first_line" >&2
-      return 1
-      ;;
-  esac
+  if [[ ! "$first_line" =~ [0-9] ]]; then
+    echo "invalid version output: $first_line" >&2
+    return 1
+  fi
 
   echo "$first_line"
 }

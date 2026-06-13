@@ -123,6 +123,12 @@ state_write_atomic_from_stdin() {
     return 1
   fi
 
+  if ! jq -e 'type == "array"' "$tmp_file" >/dev/null 2>&1; then
+    rm -f "$tmp_file"
+    echo "refusing to write invalid state JSON" >&2
+    return 1
+  fi
+
   mv "$tmp_file" "$state_path"
 }
 

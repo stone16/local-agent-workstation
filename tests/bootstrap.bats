@@ -107,7 +107,7 @@ init_fixture_state() {
   "$STATE_SH" --state "$STATE_FILE" transition git detected-only --detected-version "git version 2.50.0" --evidence "git --version"
 }
 
-@test "bootstrap dry-run maps every decision and does not execute installer" {
+@test "bootstrap dry-run prints decisions without mutating state or executing side effects" {
   [ -x "$BOOTSTRAP_SH" ]
   [ -x "$RUN_INSTALL_SH" ]
   init_fixture_state
@@ -130,6 +130,39 @@ JSON
   [[ "$output" == *"manual-step https://www.tableau.com/products/desktop/download"* ]]
   [[ ! -f "$RUN_INSTALL_LOG" ]]
   [[ ! -f "$MANUAL_OPEN_LOG" ]]
+
+  jq -e '
+    def atom($id): first(.[] | select(.id == $id));
+    (atom("git").status == "detected-only" and atom("git").decision == null) and
+    (atom("node_lts").status == "unseen") and
+    (atom("tableau").status == "unseen") and
+    (atom("hooks").status == "unseen") and
+    (atom("jq").status == "unseen") and
+    (atom("uv").status == "unseen")
+  ' "$STATE_FILE"
+}
+
+@test "bootstrap real execution maps every decision and opens manual pages" {
+  [ -x "$BOOTSTRAP_SH" ]
+  init_fixture_state
+  cat > "$DECISIONS" <<'JSON'
+{
+  "git": "keep",
+  "node_lts": "install",
+  "tableau": "manual-step",
+  "hooks": "explain",
+  "jq": "decline",
+  "uv": "later"
+}
+JSON
+
+  export RUN_INSTALL_LOG
+  export MANUAL_OPEN_LOG
+  run "$BOOTSTRAP_SH" --catalog "$CATALOG" --state "$STATE_FILE" --decisions "$DECISIONS" --run-install "$RUN_INSTALL_STUB" --manual-open "$MANUAL_OPEN_STUB"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"PLAN: brew install node"* ]]
+  grep -F "brew install node" "$RUN_INSTALL_LOG"
+  grep -F "https://www.tableau.com/products/desktop/download" "$MANUAL_OPEN_LOG"
 
   jq -e '
     (.[] | select(.id == "git") | .status == "already-present" and .decision == "keep") and
@@ -166,6 +199,29 @@ JSON
   jq -e '.[] | select(.id == "node_lts") | .status == "failed" and .decision == "install" and (.error | contains("boom failure"))' "$STATE_FILE"
 }
 
+@test "bootstrap shipped install plans use catalog strategies instead of atom ids" {
+  [ -x "$BOOTSTRAP_SH" ]
+  state_file="$TEST_DIR/shipped-install-state.json"
+  decisions="$TEST_DIR/shipped-install-decisions.json"
+  jq '
+    map({
+      key: .id,
+      value: (if .id == "node_lts" or .id == "vscode" or .id == "hooks" or .id == "github_cli" then "install" else "later" end)
+    }) | from_entries
+  ' "$SHIPPED_CATALOG" > "$decisions"
+
+  run "$BOOTSTRAP_SH" --dry-run --catalog "$SHIPPED_CATALOG" --state "$state_file" --decisions "$decisions" --run-install "$RUN_INSTALL_STUB" --manual-open "$MANUAL_OPEN_STUB"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"PLAN: brew install node"* ]]
+  [[ "$output" == *"PLAN: brew install gh"* ]]
+  [[ "$output" == *"PLAN: brew install --cask visual-studio-code"* ]]
+  [[ "$output" == *"manual-step Explain available hook patterns; do not install in v1"* ]]
+  [[ "$output" != *"brew install node_lts"* ]]
+  [[ "$output" != *"brew install vscode"* ]]
+  [[ "$output" != *"brew install hooks"* ]]
+  [[ ! -f "$state_file" ]]
+}
+
 @test "bootstrap dry-run reaches every shipped catalog atom" {
   [ -x "$BOOTSTRAP_SH" ]
   state_file="$TEST_DIR/shipped-state.json"
@@ -177,8 +233,32 @@ JSON
 
   while IFS= read -r atom_id; do
     [[ "$output" == *"$atom_id"* ]]
-    jq -e --arg id "$atom_id" '.[] | select(.id == $id) | .status == "decide-later"' "$state_file"
   done < <(jq -r '.[].id' "$SHIPPED_CATALOG")
+  [[ ! -f "$state_file" ]]
+}
+
+@test "bootstrap keep on unseen atom records decide-later and continues" {
+  [ -x "$BOOTSTRAP_SH" ]
+  "$STATE_SH" --state "$STATE_FILE" --catalog "$CATALOG" init
+  cat > "$DECISIONS" <<'JSON'
+{
+  "git": "later",
+  "node_lts": "install",
+  "tableau": "later",
+  "hooks": "later",
+  "jq": "keep",
+  "uv": "later"
+}
+JSON
+
+  export RUN_INSTALL_LOG
+  run "$BOOTSTRAP_SH" --catalog "$CATALOG" --state "$STATE_FILE" --decisions "$DECISIONS" --run-install "$RUN_INSTALL_STUB" --manual-open "$MANUAL_OPEN_STUB"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"jq cannot keep without a detected version"* ]]
+  jq -e '
+    (.[] | select(.id == "node_lts") | .status == "installed") and
+    (.[] | select(.id == "jq") | .status == "decide-later" and .decision == "keep" and (.error | contains("detected-only")))
+  ' "$STATE_FILE"
 }
 
 @test "bootstrap windows ps1 mirrors priority and safe copy stance structurally" {

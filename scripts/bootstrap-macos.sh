@@ -35,13 +35,41 @@ bootstrap_install_command() {
       printf '%s\n' "$strategy"
       return 0
       ;;
+    *"Homebrew cask "*)
+      package="${strategy#*Homebrew cask }"
+      package="${package%% *}"
+      printf 'brew install --cask %s\n' "$package"
+      return 0
+      ;;
     *"Homebrew package "*)
       package="${strategy#*Homebrew package }"
       package="${package%% *}"
       printf 'brew install %s\n' "$package"
       return 0
       ;;
+    *"Homebrew node package"*)
+      printf '%s\n' "brew install node"
+      return 0
+      ;;
+    *"Homebrew python package"*)
+      printf '%s\n' "brew install python"
+      return 0
+      ;;
+    *"Homebrew or existing git"*)
+      printf '%s\n' "brew install git"
+      return 0
+      ;;
     script\ https://*|*" installer"*)
+      printf 'manual-step %s\n' "$strategy"
+      return 0
+      ;;
+    "npm package "*)
+      package="${strategy#npm package }"
+      package="${package%% *}"
+      printf 'npm install -g %s\n' "$package"
+      return 0
+      ;;
+    *Official*|*official*|*download*|*marketplace*|*Copy*|*copy*|*symlink*|*Explain*|*explain*|*extensions*|*MCP*|*release*)
       printf 'manual-step %s\n' "$strategy"
       return 0
       ;;
@@ -111,6 +139,11 @@ bootstrap_state_value() {
   local atom_id="$2"
   local field="$3"
 
+  if [[ ! -f "$state_path" ]]; then
+    printf '\n'
+    return 0
+  fi
+
   jq -r --arg id "$atom_id" --arg field "$field" 'first(.[] | select(.id == $id) | .[$field]) // ""' "$state_path"
 }
 
@@ -141,12 +174,12 @@ bootstrap_handle_install() {
   local err_file stderr_summary
 
   printf 'PLAN: %s\n' "$install_command"
-  state_transition "$atom_id" installing --decision install --evidence "$install_command" >/dev/null
 
   if [[ "$dry_run" == "true" ]]; then
-    bootstrap_transition_terminal "$atom_id" installed install "$install_command"
     return 0
   fi
+
+  state_transition "$atom_id" installing --decision install --evidence "$install_command" >/dev/null
 
   err_file="$(mktemp "${TMPDIR:-/tmp}/bootstrap-install-error.XXXXXX")"
   if "$run_install" "$install_command" >/dev/null 2>"$err_file"; then
@@ -160,6 +193,43 @@ bootstrap_handle_install() {
   [[ -n "$stderr_summary" ]] || stderr_summary="install command failed"
   bootstrap_transition_terminal "$atom_id" failed install "$install_command" "" "$stderr_summary"
   printf '%s failed: %s\n' "$atom_id" "$stderr_summary"
+}
+
+bootstrap_print_dry_run_decision() {
+  local atom_id="$1"
+  local decision="$2"
+  local install_command="$3"
+  local url
+
+  case "$decision" in
+    keep)
+      printf 'PLAN: keep existing %s\n' "$atom_id"
+      ;;
+    install)
+      if [[ "$install_command" == manual-step* ]]; then
+        printf '%s\n' "$install_command"
+        url="$(bootstrap_manual_url "$install_command")"
+        [[ -z "$url" ]] || printf 'OPEN: %s\n' "$url"
+      else
+        printf 'PLAN: %s\n' "$install_command"
+      fi
+      ;;
+    decline)
+      printf 'PLAN: decline %s\n' "$atom_id"
+      ;;
+    later)
+      printf 'PLAN: decide later for %s\n' "$atom_id"
+      ;;
+    explain|manual-step)
+      printf '%s\n' "$install_command"
+      url="$(bootstrap_manual_url "$install_command")"
+      [[ -z "$url" ]] || printf 'OPEN: %s\n' "$url"
+      ;;
+    *)
+      echo "unknown decision for $atom_id: $decision" >&2
+      return 2
+      ;;
+  esac
 }
 
 bootstrap_process_atom() {
@@ -193,9 +263,19 @@ bootstrap_process_atom() {
   printf 'Recommendation: %s\n' "$recommendation"
   printf 'Decision: %s\n' "$decision"
 
+  if [[ "$dry_run" == "true" ]]; then
+    bootstrap_print_dry_run_decision "$atom_id" "$decision" "$install_command"
+    return 0
+  fi
+
   case "$decision" in
     keep)
-      bootstrap_transition_terminal "$atom_id" already-present keep "$verify_cmd" "$detected_version"
+      if [[ "$current_status" == "detected-only" ]]; then
+        bootstrap_transition_terminal "$atom_id" already-present keep "$verify_cmd" "$detected_version"
+      else
+        printf '%s cannot keep without a detected version; recording decide-later\n' "$atom_id"
+        bootstrap_transition_terminal "$atom_id" decide-later keep "keep requires detected-only state" "$detected_version" "keep decision requires detected-only state"
+      fi
       ;;
     install)
       if [[ "$install_command" == manual-step* ]]; then
@@ -238,7 +318,7 @@ bootstrap_run() {
 
   STATE_PATH="$state_path"
   STATE_CATALOG_PATH="$catalog_path"
-  if [[ ! -f "$state_path" ]]; then
+  if [[ ! -f "$state_path" && "$dry_run" != "true" ]]; then
     state_init "$state_path" "$catalog_path"
   fi
 

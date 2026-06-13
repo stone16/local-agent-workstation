@@ -6,4 +6,5 @@ if [[ $# -lt 1 ]]; then
   exit 2
 fi
 
-exec bash -lc "$*"
+# Intentionally execute the trusted catalog-derived command string.
+exec bash -c "$1"

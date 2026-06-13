@@ -153,6 +153,21 @@ set_atom_status() {
   jq -e '.[] | select(.id == "git") | .status == "failed" and .error == "brew failed"' "$STATE_FILE"
 }
 
+@test "state atomic writer rejects malformed JSON without replacing previous state" {
+  init_state
+  before_checksum="$(shasum -a 256 "$STATE_FILE" | awk '{print $1}')"
+
+  run bash -c '
+    source "$1"
+    STATE_PATH="$2"
+    printf "%s\n" "{\"broken\":" | state_write_atomic_from_stdin "$STATE_PATH"
+  ' bash "$STATE_SH" "$STATE_FILE"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"refusing to write invalid state JSON"* ]]
+  after_checksum="$(shasum -a 256 "$STATE_FILE" | awk '{print $1}')"
+  [ "$after_checksum" = "$before_checksum" ]
+}
+
 @test "state rejects unknown atoms, unknown statuses, and malformed state files" {
   init_state
 

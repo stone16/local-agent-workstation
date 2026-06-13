@@ -7,6 +7,17 @@ param(
 
 $InstallPriority = @("winget", "official installer", "PowerShell installer", "npm fallback")
 $SafeLinkPriority = @("junction", "copy", "no symlink by default")
+$WingetIds = @{
+  git = "Git.Git"
+  github_cli = "GitHub.cli"
+  node_lts = "OpenJS.NodeJS.LTS"
+  python3 = "Python.Python.3"
+  ripgrep = "BurntSushi.ripgrep.MSVC"
+  fd = "sharkdp.fd"
+  jq = "jqlang.jq"
+  pandoc = "JohnMacFarlane.Pandoc"
+  vscode = "Microsoft.VisualStudioCode"
+}
 
 function Get-Decision {
   param([object]$Decisions, [string]$AtomId)
@@ -21,16 +32,16 @@ function Get-WindowsInstallCommand {
   if ($Atom.windows_strategy -match "manual-step") {
     return "manual-step $($Atom.windows_strategy)"
   }
-  if ($Atom.windows_strategy -match "winget") {
-    return "winget install --id $($Atom.id)"
+  if (($Atom.windows_strategy -match "winget") -and $WingetIds.ContainsKey($Atom.id)) {
+    return "winget install --id $($WingetIds[$Atom.id])"
   }
   if ($Atom.windows_strategy -match "PowerShell") {
-    return "PowerShell installer for $($Atom.id)"
+    return "manual-step PowerShell installer for $($Atom.id)"
   }
   if ($Atom.windows_strategy -match "npm") {
-    return "npm install -g $($Atom.id)"
+    return "manual-step npm fallback for $($Atom.id)"
   }
-  return "official installer for $($Atom.id)"
+  return "manual-step official installer for $($Atom.id)"
 }
 
 function New-StateRecord {
@@ -72,9 +83,9 @@ foreach ($Atom in $Catalog) {
     "install" {
       Write-Output "PLAN: $Command"
       if ($DryRun) {
-        $State += New-StateRecord -Atom $Atom -Status "installed" -Decision "install" -Evidence $Command
+        $State += New-StateRecord -Atom $Atom -Status "decide-later" -Decision "install" -Evidence "dry-run plan: $Command"
       } else {
-        $State += New-StateRecord -Atom $Atom -Status "failed" -Decision "install" -Evidence $Command
+        $State += New-StateRecord -Atom $Atom -Status "explained" -Decision "install" -Evidence "manual execution required: $Command"
       }
     }
     "decline" { $State += New-StateRecord -Atom $Atom -Status "declined" -Decision "decline" -Evidence "user choice" }
