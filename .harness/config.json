@@ -1,0 +1,12 @@
+{
+  "coverage_threshold": 80,
+  "cross_model_review": true,
+  "cross_model_peer": "claude",
+  "autonomous_pr": false,
+  "skip_full_verify": false,
+  "max_spec_rounds": 3,
+  "max_eval_rounds": 3,
+  "max_verify_rounds": 3,
+  "enable_parallel_cohorts": true,
+  "max_parallel_cohort_size": 4
+}
