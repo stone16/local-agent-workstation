@@ -106,8 +106,53 @@ optional_ids() {
   [[ "$output" == *"verify_cmd"* ]]
 }
 
+@test "catalog CLI rejects invalid catalog shapes and duplicate ids" {
+  tmpdir="$(mktemp -d)"
+
+  printf '%s\n' '{}' > "$tmpdir/object.json"
+  run "$CATALOG_SH" --catalog "$tmpdir/object.json" validate
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"non-empty JSON array"* ]]
+
+  printf '%s\n' '[]' > "$tmpdir/empty.json"
+  run "$CATALOG_SH" --catalog "$tmpdir/empty.json" validate
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"non-empty JSON array"* ]]
+
+  jq '. + [.[0]]' "$CATALOG" > "$tmpdir/duplicate-id.json"
+  run "$CATALOG_SH" --catalog "$tmpdir/duplicate-id.json" validate
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"ids must be unique"* ]]
+}
+
+@test "catalog CLI handles usage and file errors clearly" {
+  run "$CATALOG_SH"
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"Usage: catalog.sh"* ]]
+
+  run "$CATALOG_SH" --catalog
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"--catalog requires a path"* ]]
+
+  run "$CATALOG_SH" unknown-command
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"unknown command: unknown-command"* ]]
+
+  run "$CATALOG_SH" --catalog "$BATS_TEST_TMPDIR/missing.json" validate
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"catalog not found"* ]]
+
+  run "$CATALOG_SH" list-by-category
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"category is required"* ]]
+}
+
 @test "catalog CLI lists atoms and filters by category" {
   [ -x "$CATALOG_SH" ]
+
+  run "$CATALOG_SH" load
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'"id": "git"'* ]]
 
   run "$CATALOG_SH" list
   [ "$status" -eq 0 ]
@@ -119,6 +164,16 @@ optional_ids() {
   [[ "$output" == *$'git\tGit\tfoundation\trequired'* ]]
   [[ "$output" == *$'github_cli\tGitHub CLI\tfoundation\trequired'* ]]
   [[ "$output" != *"node_lts"* ]]
+}
+
+@test "catalog CLI prints help" {
+  run "$CATALOG_SH" --help
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Commands:"* ]]
+
+  run "$CATALOG_SH" -h
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"list-by-category NAME"* ]]
 }
 
 @test "catalog library exposes sourceable load, validate, and list-by-category functions" {
