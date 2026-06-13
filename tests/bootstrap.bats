@@ -261,6 +261,28 @@ JSON
   ' "$STATE_FILE"
 }
 
+@test "bootstrap dry-run keep on unseen atom previews decide-later without mutation" {
+  [ -x "$BOOTSTRAP_SH" ]
+  "$STATE_SH" --state "$STATE_FILE" --catalog "$CATALOG" init
+  cat > "$DECISIONS" <<'JSON'
+{
+  "git": "later",
+  "node_lts": "later",
+  "tableau": "later",
+  "hooks": "later",
+  "jq": "keep",
+  "uv": "later"
+}
+JSON
+
+  run "$BOOTSTRAP_SH" --dry-run --catalog "$CATALOG" --state "$STATE_FILE" --decisions "$DECISIONS" --run-install "$RUN_INSTALL_STUB" --manual-open "$MANUAL_OPEN_STUB"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"jq cannot keep without a detected version; would record decide-later"* ]]
+  [[ ! -f "$RUN_INSTALL_LOG" ]]
+  [[ ! -f "$MANUAL_OPEN_LOG" ]]
+  jq -e '.[] | select(.id == "jq") | .status == "unseen" and .decision == null' "$STATE_FILE"
+}
+
 @test "bootstrap windows ps1 mirrors priority and safe copy stance structurally" {
   [ -f "$BOOTSTRAP_PS1" ]
 

@@ -199,11 +199,16 @@ bootstrap_print_dry_run_decision() {
   local atom_id="$1"
   local decision="$2"
   local install_command="$3"
+  local current_status="$4"
   local url
 
   case "$decision" in
     keep)
-      printf 'PLAN: keep existing %s\n' "$atom_id"
+      if [[ "$current_status" == "detected-only" ]]; then
+        printf 'PLAN: keep existing %s\n' "$atom_id"
+      else
+        printf '%s cannot keep without a detected version; would record decide-later\n' "$atom_id"
+      fi
       ;;
     install)
       if [[ "$install_command" == manual-step* ]]; then
@@ -264,7 +269,7 @@ bootstrap_process_atom() {
   printf 'Decision: %s\n' "$decision"
 
   if [[ "$dry_run" == "true" ]]; then
-    bootstrap_print_dry_run_decision "$atom_id" "$decision" "$install_command"
+    bootstrap_print_dry_run_decision "$atom_id" "$decision" "$install_command" "$current_status"
     return 0
   fi
 
