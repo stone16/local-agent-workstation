@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" font-family="'Helvetica Neue','PingFang SC',sans-serif">
+<rect width="1920" height="1080" fill="#FFFFFF"/>
+<text x="60" y="105" font-size="46" font-weight="700" letter-spacing="2" fill="#111" font-family="'SF Mono','Menlo',monospace">AGENT DESIGN PATTERNS</text>
+<text x="60" y="148" font-size="19" fill="#555">我每天在用的 <tspan fill="#002FA7" font-weight="700">19</tspan> 格 · 19 / 28 命名模式</text>
+<text x="260" y="200" font-size="14" letter-spacing="3" fill="#002FA7" font-family="'SF Mono','Menlo',monospace">EXECUTION TOPOLOGY · 执行拓扑 →</text>
+<text x="92" y="638" font-size="14" letter-spacing="3" fill="#002FA7" font-family="'SF Mono','Menlo',monospace" text-anchor="middle" transform="rotate(-90 92 638)">← COGNITIVE FUNCTION · 认知功能</text>
+<text x="393" y="234" font-size="21" font-weight="700" fill="#111" text-anchor="middle">链式</text>
+<text x="393" y="254" font-size="11" letter-spacing="1.5" fill="#888" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">CHAIN</text>
+<text x="660" y="234" font-size="21" font-weight="700" fill="#111" text-anchor="middle">并行</text>
+<text x="660" y="254" font-size="11" letter-spacing="1.5" fill="#888" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">PARALLEL</text>
+<text x="927" y="234" font-size="21" font-weight="700" fill="#111" text-anchor="middle">路由</text>
+<text x="927" y="254" font-size="11" letter-spacing="1.5" fill="#888" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">ROUTE</text>
+<text x="1193" y="234" font-size="21" font-weight="700" fill="#111" text-anchor="middle">循环</text>
+<text x="1193" y="254" font-size="11" letter-spacing="1.5" fill="#888" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">LOOP</text>
+<text x="1460" y="234" font-size="21" font-weight="700" fill="#111" text-anchor="middle">编排</text>
+<text x="1460" y="254" font-size="11" letter-spacing="1.5" fill="#888" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">ORCHESTRATE</text>
+<text x="1727" y="234" font-size="21" font-weight="700" fill="#111" text-anchor="middle">层级</text>
+<text x="1727" y="254" font-size="11" letter-spacing="1.5" fill="#888" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">HIERARCHY</text>
+<text x="245" y="316" font-size="21" font-weight="700" fill="#111" text-anchor="end">感知</text>
+<text x="245" y="336" font-size="10" letter-spacing="1" fill="#888" text-anchor="end" font-family="'SF Mono','Menlo',monospace">PERCEPTION</text>
+<text x="245" y="423" font-size="21" font-weight="700" fill="#111" text-anchor="end">记忆</text>
+<text x="245" y="443" font-size="10" letter-spacing="1" fill="#888" text-anchor="end" font-family="'SF Mono','Menlo',monospace">MEMORY</text>
+<text x="245" y="529" font-size="21" font-weight="700" fill="#111" text-anchor="end">推理</text>
+<text x="245" y="549" font-size="10" letter-spacing="1" fill="#888" text-anchor="end" font-family="'SF Mono','Menlo',monospace">REASONING</text>
+<text x="245" y="635" font-size="21" font-weight="700" fill="#111" text-anchor="end">行动</text>
+<text x="245" y="655" font-size="10" letter-spacing="1" fill="#888" text-anchor="end" font-family="'SF Mono','Menlo',monospace">ACTION</text>
+<text x="245" y="742" font-size="21" font-weight="700" fill="#111" text-anchor="end">反思</text>
+<text x="245" y="762" font-size="10" letter-spacing="1" fill="#888" text-anchor="end" font-family="'SF Mono','Menlo',monospace">REFLECTION</text>
+<text x="245" y="848" font-size="21" font-weight="700" fill="#111" text-anchor="end">协作</text>
+<text x="245" y="868" font-size="10" letter-spacing="1" fill="#888" text-anchor="end" font-family="'SF Mono','Menlo',monospace">COLLABORATION</text>
+<text x="245" y="955" font-size="21" font-weight="700" fill="#111" text-anchor="end">治理</text>
+<text x="245" y="975" font-size="10" letter-spacing="1" fill="#888" text-anchor="end" font-family="'SF Mono','Menlo',monospace">GOVERNANCE</text>
+<rect x="263.0" y="268.0" width="260.7" height="100.4" fill="#002FA7" stroke="none" stroke-width="1.2"/>
+<text x="393" y="317" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">语义压缩</text>
+<text x="393" y="339" font-size="10.5" letter-spacing="0.5" fill="rgba(255,255,255,0.75)" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">SEMANTIC COMPACTION</text>
+<rect x="529.7" y="268.0" width="260.7" height="100.4" fill="#F7F7F7" stroke="#CCCCCC" stroke-width="1.2"/>
+<text x="660" y="317" font-size="18" font-weight="600" fill="#999999" text-anchor="middle">多模态融合</text>
+<text x="660" y="339" font-size="10.5" letter-spacing="0.5" fill="#AAAAAA" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">MULTI-MODAL FUSION</text>
+<rect x="796.3" y="268.0" width="260.7" height="100.4" fill="#002FA7" stroke="none" stroke-width="1.2"/>
+<text x="927" y="317" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">上下文分诊</text>
+<text x="927" y="339" font-size="10.5" letter-spacing="0.5" fill="rgba(255,255,255,0.75)" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">CONTEXT TRIAGE</text>
+<rect x="1063.0" y="268.0" width="260.7" height="100.4" fill="#F2F2F2"/>
+<rect x="1329.7" y="268.0" width="260.7" height="100.4" fill="#002FA7" stroke="none" stroke-width="1.2"/>
+<text x="1460" y="317" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">渐进发现</text>
+<text x="1460" y="339" font-size="10.5" letter-spacing="0.5" fill="rgba(255,255,255,0.75)" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">PROGRESSIVE DISCOVERY</text>
+<rect x="1596.3" y="268.0" width="260.7" height="100.4" fill="#F2F2F2"/>
+<rect x="263.0" y="374.4" width="260.7" height="100.4" fill="#F7F7F7" stroke="#CCCCCC" stroke-width="1.2"/>
+<text x="393" y="431" font-size="18" font-weight="600" fill="#999999" text-anchor="middle">RAG Pipeline</text>
+<rect x="529.7" y="374.4" width="260.7" height="100.4" fill="#F2F2F2"/>
+<rect x="796.3" y="374.4" width="260.7" height="100.4" fill="#002FA7" stroke="none" stroke-width="1.2"/>
+<text x="927" y="424" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">分层保留</text>
+<text x="927" y="446" font-size="10.5" letter-spacing="0.5" fill="rgba(255,255,255,0.75)" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">HIERARCHICAL RETENTION</text>
+<rect x="1063.0" y="374.4" width="260.7" height="100.4" fill="#002FA7" stroke="none" stroke-width="1.2"/>
+<text x="1193" y="424" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">失败日记</text>
+<text x="1193" y="446" font-size="10.5" letter-spacing="0.5" fill="rgba(255,255,255,0.75)" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">FAILURE JOURNAL</text>
+<rect x="1329.7" y="374.4" width="260.7" height="100.4" fill="#002FA7" stroke="none" stroke-width="1.2"/>
+<text x="1460" y="424" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">进度追踪</text>
+<text x="1460" y="446" font-size="10.5" letter-spacing="0.5" fill="rgba(255,255,255,0.75)" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">PROGRESS TRACKING</text>
+<rect x="1596.3" y="374.4" width="260.7" height="100.4" fill="#F2F2F2"/>
+<rect x="263.0" y="480.9" width="260.7" height="100.4" fill="#F7F7F7" stroke="#CCCCCC" stroke-width="1.2"/>
+<text x="393" y="530" font-size="18" font-weight="600" fill="#999999" text-anchor="middle">思维链</text>
+<text x="393" y="552" font-size="10.5" letter-spacing="0.5" fill="#AAAAAA" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">CHAIN-OF-THOUGHT</text>
+<rect x="529.7" y="480.9" width="260.7" height="100.4" fill="#F7F7F7" stroke="#CCCCCC" stroke-width="1.2"/>
+<text x="660" y="530" font-size="18" font-weight="600" fill="#999999" text-anchor="middle">并行探索</text>
+<text x="660" y="552" font-size="10.5" letter-spacing="0.5" fill="#AAAAAA" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">PARALLEL EXPLORATION</text>
+<rect x="796.3" y="480.9" width="260.7" height="100.4" fill="#002FA7" stroke="none" stroke-width="1.2"/>
+<text x="927" y="530" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">复杂度路由</text>
+<text x="927" y="552" font-size="10.5" letter-spacing="0.5" fill="rgba(255,255,255,0.75)" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">COMPLEXITY-BASED ROUTING</text>
+<rect x="1063.0" y="480.9" width="260.7" height="100.4" fill="#002FA7" stroke="none" stroke-width="1.2"/>
+<text x="1193" y="530" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">迭代假设</text>
+<text x="1193" y="552" font-size="10.5" letter-spacing="0.5" fill="rgba(255,255,255,0.75)" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">ITERATIVE HYPOTHESIS TESTING</text>
+<rect x="1329.7" y="480.9" width="260.7" height="100.4" fill="#F2F2F2"/>
+<rect x="1596.3" y="480.9" width="260.7" height="100.4" fill="#F2F2F2"/>
+<rect x="263.0" y="587.3" width="260.7" height="100.4" fill="#F7F7F7" stroke="#CCCCCC" stroke-width="1.2"/>
+<text x="393" y="636" font-size="18" font-weight="600" fill="#999999" text-anchor="middle">提示链</text>
+<text x="393" y="658" font-size="10.5" letter-spacing="0.5" fill="#AAAAAA" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">PROMPT CHAINING</text>
+<rect x="529.7" y="587.3" width="260.7" height="100.4" fill="#F2F2F2"/>
+<rect x="796.3" y="587.3" width="260.7" height="100.4" fill="#002FA7" stroke="none" stroke-width="1.2"/>
+<text x="927" y="636" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">工具调度</text>
+<text x="927" y="658" font-size="10.5" letter-spacing="0.5" fill="rgba(255,255,255,0.75)" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">TOOL DISPATCH</text>
+<rect x="1063.0" y="587.3" width="260.7" height="100.4" fill="#F2F2F2"/>
+<rect x="1329.7" y="587.3" width="260.7" height="100.4" fill="#002FA7" stroke="none" stroke-width="1.2"/>
+<text x="1460" y="636" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">规划执行</text>
+<text x="1460" y="658" font-size="10.5" letter-spacing="0.5" fill="rgba(255,255,255,0.75)" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">PLAN-AND-EXECUTE</text>
+<rect x="1596.3" y="587.3" width="260.7" height="100.4" fill="#002FA7" stroke="none" stroke-width="1.2"/>
+<text x="1727" y="636" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">守卫三明治</text>
+<text x="1727" y="658" font-size="10.5" letter-spacing="0.5" fill="rgba(255,255,255,0.75)" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">GUARD SANDWICH</text>
+<rect x="263.0" y="693.7" width="260.7" height="100.4" fill="#002FA7" stroke="none" stroke-width="1.2"/>
+<text x="393" y="743" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">生成批评</text>
+<text x="393" y="765" font-size="10.5" letter-spacing="0.5" fill="rgba(255,255,255,0.75)" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">GENERATOR-CRITIC</text>
+<rect x="529.7" y="693.7" width="260.7" height="100.4" fill="#F2F2F2"/>
+<rect x="796.3" y="693.7" width="260.7" height="100.4" fill="#002FA7" stroke="none" stroke-width="1.2"/>
+<text x="927" y="743" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">技能包</text>
+<text x="927" y="765" font-size="10.5" letter-spacing="0.5" fill="rgba(255,255,255,0.75)" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">SKILL PACKAGE</text>
+<rect x="1063.0" y="693.7" width="260.7" height="100.4" fill="#002FA7" stroke="none" stroke-width="1.2"/>
+<text x="1193" y="743" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">自愈循环</text>
+<text x="1193" y="765" font-size="10.5" letter-spacing="0.5" fill="rgba(255,255,255,0.75)" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">SELF-HEAL LOOP</text>
+<rect x="1329.7" y="693.7" width="260.7" height="100.4" fill="#F2F2F2"/>
+<rect x="1596.3" y="693.7" width="260.7" height="100.4" fill="#F7F7F7" stroke="#CCCCCC" stroke-width="1.2"/>
+<text x="1727" y="743" font-size="18" font-weight="600" fill="#999999" text-anchor="middle">经验回放</text>
+<text x="1727" y="765" font-size="10.5" letter-spacing="0.5" fill="#AAAAAA" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">EXPERIENCE REPLAY</text>
+<rect x="263.0" y="800.1" width="260.7" height="100.4" fill="#F7F7F7" stroke="#CCCCCC" stroke-width="1.2"/>
+<text x="393" y="849" font-size="18" font-weight="600" fill="#999999" text-anchor="middle">交接链</text>
+<text x="393" y="871" font-size="10.5" letter-spacing="0.5" fill="#AAAAAA" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">HANDOFF CHAIN</text>
+<rect x="529.7" y="800.1" width="260.7" height="100.4" fill="#F7F7F7" stroke="#CCCCCC" stroke-width="1.2"/>
+<text x="660" y="849" font-size="18" font-weight="600" fill="#999999" text-anchor="middle">扇出聚合</text>
+<text x="660" y="871" font-size="10.5" letter-spacing="0.5" fill="#AAAAAA" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">FAN-OUT / GATHER</text>
+<rect x="796.3" y="800.1" width="260.7" height="100.4" fill="#F2F2F2"/>
+<rect x="1063.0" y="800.1" width="260.7" height="100.4" fill="#002FA7" stroke="none" stroke-width="1.2"/>
+<text x="1193" y="849" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">对抗评审</text>
+<text x="1193" y="871" font-size="10.5" letter-spacing="0.5" fill="rgba(255,255,255,0.75)" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">ADVERSARIAL REVIEW</text>
+<rect x="1329.7" y="800.1" width="260.7" height="100.4" fill="#F2F2F2"/>
+<rect x="1596.3" y="800.1" width="260.7" height="100.4" fill="#002FA7" stroke="none" stroke-width="1.2"/>
+<text x="1727" y="849" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">层级委派</text>
+<text x="1727" y="871" font-size="10.5" letter-spacing="0.5" fill="rgba(255,255,255,0.75)" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">HIERARCHICAL DELEGATION</text>
+<rect x="263.0" y="906.6" width="260.7" height="100.4" fill="#F2F2F2"/>
+<rect x="529.7" y="906.6" width="260.7" height="100.4" fill="#F7F7F7" stroke="#CCCCCC" stroke-width="1.2"/>
+<text x="660" y="956" font-size="18" font-weight="600" fill="#999999" text-anchor="middle">渐进承诺</text>
+<text x="660" y="978" font-size="10.5" letter-spacing="0.5" fill="#AAAAAA" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">PROGRESSIVE COMMITMENT</text>
+<rect x="796.3" y="906.6" width="260.7" height="100.4" fill="#002FA7" stroke="none" stroke-width="1.2"/>
+<text x="927" y="956" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">审批门控</text>
+<text x="927" y="978" font-size="10.5" letter-spacing="0.5" fill="rgba(255,255,255,0.75)" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">APPROVALGATE</text>
+<rect x="1063.0" y="906.6" width="260.7" height="100.4" fill="#F2F2F2"/>
+<rect x="1329.7" y="906.6" width="260.7" height="100.4" fill="#002FA7" stroke="none" stroke-width="1.2"/>
+<text x="1460" y="956" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">可观测性</text>
+<text x="1460" y="978" font-size="10.5" letter-spacing="0.5" fill="rgba(255,255,255,0.75)" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">OBSERVABILITY HARNESS</text>
+<rect x="1596.3" y="906.6" width="260.7" height="100.4" fill="#002FA7" stroke="none" stroke-width="1.2"/>
+<text x="1727" y="956" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="middle">爆炸半径控制</text>
+<text x="1727" y="978" font-size="10.5" letter-spacing="0.5" fill="rgba(255,255,255,0.75)" text-anchor="middle" font-family="'SF Mono','Menlo',monospace">BLAST RADIUS CONTROL</text>
+<text x="1860" y="1054" font-size="13" fill="#888" text-anchor="end">来源 黄佳《Agent 设计模式之美》</text>
+</svg>
