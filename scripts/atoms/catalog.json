@@ -1,0 +1,191 @@
+[
+  {
+    "id": "git",
+    "label": "Git",
+    "required": true,
+    "category": "foundation",
+    "macos_strategy": "Homebrew or existing git-scm installer",
+    "windows_strategy": "winget or Git for Windows installer",
+    "verify_cmd": "git --version"
+  },
+  {
+    "id": "github_cli",
+    "label": "GitHub CLI",
+    "required": true,
+    "category": "foundation",
+    "macos_strategy": "Homebrew package gh",
+    "windows_strategy": "winget package GitHub.cli",
+    "verify_cmd": "gh --version"
+  },
+  {
+    "id": "node_lts",
+    "label": "Node.js LTS + npm/npx",
+    "required": true,
+    "category": "runtime",
+    "macos_strategy": "Homebrew node package or nvm fallback",
+    "windows_strategy": "winget OpenJS.NodeJS.LTS or nvm-windows fallback",
+    "verify_cmd": "node --version && npm --version && npx --version"
+  },
+  {
+    "id": "python3",
+    "label": "Python 3",
+    "required": true,
+    "category": "runtime",
+    "macos_strategy": "Homebrew python package or python.org installer",
+    "windows_strategy": "winget Python.Python.3 or python.org installer",
+    "verify_cmd": "python3 --version || py --version"
+  },
+  {
+    "id": "uv",
+    "label": "uv",
+    "required": true,
+    "category": "runtime",
+    "macos_strategy": "Astral installer or Homebrew package uv",
+    "windows_strategy": "Astral PowerShell installer",
+    "verify_cmd": "uv --version"
+  },
+  {
+    "id": "ripgrep",
+    "label": "ripgrep",
+    "required": true,
+    "category": "cli-tools",
+    "macos_strategy": "Homebrew package ripgrep",
+    "windows_strategy": "winget BurntSushi.ripgrep.MSVC or cargo fallback",
+    "verify_cmd": "rg --version"
+  },
+  {
+    "id": "fd",
+    "label": "fd",
+    "required": true,
+    "category": "cli-tools",
+    "macos_strategy": "Homebrew package fd",
+    "windows_strategy": "winget sharkdp.fd or cargo fallback",
+    "verify_cmd": "fd --version"
+  },
+  {
+    "id": "jq",
+    "label": "jq",
+    "required": true,
+    "category": "cli-tools",
+    "macos_strategy": "Homebrew package jq",
+    "windows_strategy": "winget jqlang.jq",
+    "verify_cmd": "jq --version"
+  },
+  {
+    "id": "pandoc",
+    "label": "pandoc",
+    "required": true,
+    "category": "document-tools",
+    "macos_strategy": "Homebrew package pandoc",
+    "windows_strategy": "winget JohnMacFarlane.Pandoc",
+    "verify_cmd": "pandoc --version"
+  },
+  {
+    "id": "codex_cli",
+    "label": "Codex CLI",
+    "required": true,
+    "category": "agent-cli",
+    "macos_strategy": "OpenAI installer, Homebrew cask, or npm fallback",
+    "windows_strategy": "OpenAI PowerShell installer or npm fallback",
+    "verify_cmd": "codex --version"
+  },
+  {
+    "id": "cc_switch",
+    "label": "CC Switch",
+    "required": true,
+    "category": "agent-cli",
+    "macos_strategy": "Official GitHub release; npm only if supported by release notes",
+    "windows_strategy": "Official GitHub release; npm only if supported by release notes",
+    "verify_cmd": "cc-switch --version"
+  },
+  {
+    "id": "superpowers",
+    "label": "Superpowers",
+    "required": true,
+    "category": "skills",
+    "macos_strategy": "Install from official Claude or Codex plugin marketplace",
+    "windows_strategy": "Install from official Claude or Codex plugin marketplace",
+    "verify_cmd": "test -d \"$HOME/.agents/skills/superpowers\" || test -d \"$HOME/.codex/superpowers\""
+  },
+  {
+    "id": "base_skills",
+    "label": "Base Skills",
+    "required": true,
+    "category": "skills",
+    "macos_strategy": "Copy or symlink bundled base skills",
+    "windows_strategy": "Copy or junction bundled base skills",
+    "verify_cmd": "find \"$HOME/.agents/skills\" \"$HOME/.codex/skills\" -maxdepth 2 -name SKILL.md -print -quit"
+  },
+  {
+    "id": "vscode",
+    "label": "VS Code",
+    "required": false,
+    "category": "editor",
+    "macos_strategy": "Homebrew cask visual-studio-code or official download",
+    "windows_strategy": "winget Microsoft.VisualStudioCode or official download",
+    "verify_cmd": "code --version"
+  },
+  {
+    "id": "cursor",
+    "label": "Cursor",
+    "required": false,
+    "category": "editor",
+    "macos_strategy": "Official Cursor download",
+    "windows_strategy": "Official Cursor download",
+    "verify_cmd": "cursor --version"
+  },
+  {
+    "id": "python_language_support",
+    "label": "Jedi / Python language support",
+    "required": false,
+    "category": "editor",
+    "macos_strategy": "Install Python language extensions in the selected editor",
+    "windows_strategy": "Install Python language extensions in the selected editor",
+    "verify_cmd": "code --list-extensions | grep -E 'ms-python.python|ms-python.vscode-pylance|ms-python.vscode-python-envs'"
+  },
+  {
+    "id": "tableau",
+    "label": "Tableau",
+    "required": false,
+    "category": "research-tools",
+    "macos_strategy": "Official Tableau download page; do not bypass forms or login",
+    "windows_strategy": "Official Tableau download page; do not bypass forms or login",
+    "verify_cmd": "test -d /Applications/Tableau.app || command -v tableau"
+  },
+  {
+    "id": "academic_research_skills",
+    "label": "Academic Research Skills",
+    "required": false,
+    "category": "skills",
+    "macos_strategy": "Install from the official plugin marketplace source",
+    "windows_strategy": "Install from the official plugin marketplace source",
+    "verify_cmd": "find \"$HOME/.claude\" \"$HOME/.codex\" -iname '*academic*research*' -print -quit"
+  },
+  {
+    "id": "chrome_devtools_mcp",
+    "label": "Chrome DevTools MCP",
+    "required": false,
+    "category": "mcp",
+    "macos_strategy": "Explain purpose and risk; do not write MCP config in v1",
+    "windows_strategy": "Explain purpose and risk; do not write MCP config in v1",
+    "verify_cmd": "npx chrome-devtools-mcp@latest --version"
+  },
+  {
+    "id": "crawl4ai_mcp",
+    "label": "Crawl4AI MCP",
+    "required": false,
+    "category": "mcp",
+    "macos_strategy": "Explain Crawl4AI and MCP options; do not write MCP config in v1",
+    "windows_strategy": "Explain Crawl4AI and MCP options; do not write MCP config in v1",
+    "verify_cmd": "python -c 'import crawl4ai'"
+  },
+  {
+    "id": "hooks",
+    "label": "Hooks",
+    "required": false,
+    "category": "safety",
+    "macos_strategy": "Explain available hook patterns; do not install in v1",
+    "windows_strategy": "Explain available hook patterns; do not install in v1",
+    "verify_cmd": "test -f .claude/settings.json || test -f .codex/config.toml"
+  }
+]
