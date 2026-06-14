@@ -3,3 +3,4 @@
 !.harness/retro/**
 !.harness/config.json
 .review-loop/
+coverage/

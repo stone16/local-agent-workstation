@@ -132,13 +132,22 @@ write_conformant_fixture() {
   [[ "$output" == *"SKILL.md must be fewer than 500 lines"* ]]
 }
 
-@test "validate-skill rejects stray root README" {
+@test "validate-skill allows a root README" {
   write_conformant_fixture
-  printf '%s\n' '# Stray README' > "$FIXTURE_ROOT/README.md"
+  printf '%s\n' '# Project README' > "$FIXTURE_ROOT/README.md"
+
+  run "$VALIDATE_SH" --root "$FIXTURE_ROOT" --source "$SOURCE_CONSTITUTION"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"VALIDATE_SKILL_OK"* ]]
+}
+
+@test "validate-skill rejects stray root INSTALLATION_GUIDE" {
+  write_conformant_fixture
+  printf '%s\n' '# Stray guide' > "$FIXTURE_ROOT/INSTALLATION_GUIDE.md"
 
   run "$VALIDATE_SH" --root "$FIXTURE_ROOT" --source "$SOURCE_CONSTITUTION"
   [ "$status" -ne 0 ]
-  [[ "$output" == *"root README.md is not allowed"* ]]
+  [[ "$output" == *"root INSTALLATION_GUIDE.md is not allowed"* ]]
 }
 
 @test "validate-skill rejects nested references content" {
