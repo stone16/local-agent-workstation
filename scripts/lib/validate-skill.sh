@@ -53,7 +53,9 @@ validate_contains_regex() {
 validate_no_root_guides() {
   local root="$1"
 
-  [[ ! -e "$root/README.md" ]] || validate_error "root README.md is not allowed"
+  # README.md is allowed at the repository root as the conventional entry point.
+  # Other long-form guides must still live under references/ so that SKILL.md stays
+  # the single skill entry surface (progressive disclosure).
   [[ ! -e "$root/INSTALLATION_GUIDE.md" ]] || validate_error "root INSTALLATION_GUIDE.md is not allowed"
 }
 
